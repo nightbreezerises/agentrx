@@ -1,0 +1,20 @@
+{
+  "edit_type": "replace",
+  "target": {
+    "skill_or_adapter": "SkillsBench dialogue-parser execution skill",
+    "scope": "file creation and parser implementation commands"
+  },
+  "evidence_steps": [
+    {
+      "checker_step_pos": 1,
+      "ir_index": 2
+    }
+  ],
+  "failure_category": "Invalid Invocation",
+  "reason": "The earliest checker violation shows the agent created solution.py as a malformed placeholder parse_script stub and immediately executed it before implementing the parser. Later steps repeat invalid interactive editor control sequences and the run times out without producing /app/dialogue.json.",
+  "proposal": {
+    "replace_behavior": "Use a non-interactive file-write recipe such as python - <<'PY' or cat <<'PY' to create solution.py, implement parse_script before executing it, and write /app/dialogue.json plus /app/dialogue.dot in /app instead of /app/app.",
+    "acceptance_check": "Before declaring success, run python tests or at minimum import parse_script, parse /app/script.txt, verify nodes/edges keys exist, and check both output artifacts."
+  },
+  "expected_effect": "Avoid editor loops, malformed Python stubs, missing artifacts, and timeout."
+}

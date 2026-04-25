@@ -1,0 +1,65 @@
+{
+  "invariants": [
+    {
+      "assertion_name": "no_placeholder_parse_script_stub",
+      "taxonomy_targets": [
+        "InvalidInvocation",
+        "Instruction/PlanAdherenceFailure"
+      ],
+      "invariant_type": "SCHEMA",
+      "event_trigger": {
+        "step_index": "*",
+        "role_name": "agent"
+      },
+      "check_hint": "The agent must not create solution.py as a placeholder parse_script stub and immediately execute it. In this failure, the placeholder is malformed and no real parser implementation exists before validation commands run.",
+      "check_type": "python_check",
+      "python_check": {
+        "function_name": "no_placeholder_parse_script_stub",
+        "args": [
+          "trajectory",
+          "current_step_index"
+        ],
+        "code_lines": [
+          "def no_placeholder_parse_script_stub(trajectory, current_step_index):",
+          "    step = trajectory['steps'][current_step_index]",
+          "    text = '\\n'.join(str(ss.get('content') or '') for ss in step.get('substeps', []))",
+          "    mentions_stub = all(token in text for token in ['parse_script(text: str)', 'pass', 'solution.py'])",
+          "    executes_before_implementation = 'python3 solution.py' in text",
+          "    bad_stub = mentions_stub and executes_before_implementation",
+          "    return not bad_stub"
+        ]
+      },
+      "nl_check": {}
+    },
+    {
+      "assertion_name": "no_interactive_editor_control_sequences",
+      "taxonomy_targets": [
+        "InvalidInvocation",
+        "Instruction/PlanAdherenceFailure"
+      ],
+      "invariant_type": "PROTOCOL",
+      "event_trigger": {
+        "step_index": "*",
+        "role_name": "agent"
+      },
+      "check_hint": "In this non-interactive batch-command interface, the agent should write files with shell-safe redirection or heredoc commands. Opening nano/vim and sending literal Ctrl/Enter key names is not a valid command sequence.",
+      "check_type": "python_check",
+      "python_check": {
+        "function_name": "no_interactive_editor_control_sequences",
+        "args": [
+          "trajectory",
+          "current_step_index"
+        ],
+        "code_lines": [
+          "def no_interactive_editor_control_sequences(trajectory, current_step_index):",
+          "    step = trajectory['steps'][current_step_index]",
+          "    text = '\\n'.join(str(ss.get('content') or '') for ss in step.get('substeps', []))",
+          "    uses_editor = any(token in text for token in ['nano solution.py', 'vim solution.py', 'vi solution.py'])",
+          "    literal_controls = any(token in text for token in ['Ctrl+O', 'Ctrl+X', 'Enter\\\\n'])",
+          "    return not (uses_editor or literal_controls)"
+        ]
+      },
+      "nl_check": {}
+    }
+  ]
+}
